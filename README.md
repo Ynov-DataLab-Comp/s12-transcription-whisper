@@ -17,14 +17,29 @@ Adapter un modèle de transcription au jargon data (Spark, Kafka, dbt...) pour s
 
 ## Démarrer
 1. Sur GitHub : **Use this template** > owner `Ynov-DataLab-Comp` > nom `s12-transcription-whisper-<groupe>`
-2. Cloner le repo, puis dans le dossier : `powershell -ExecutionPolicy Bypass -File .\setup.ps1`
-3. `code .` > ouvrir un notebook > **Select Kernel** > **Colab** > **New Colab Server** > **GPU T4**
-4. Remplir la cellule de config (`HF_ORG`, `GROUPE`) en haut de chaque notebook
+2. Cloner le repo, l'ouvrir dans VS Code, puis dans le terminal : `powershell -ExecutionPolicy Bypass -File .\setup.ps1`
+   (installe `uv` et la CLI Hugging Face, puis connexion HF avec un token en écriture)
+3. Remplir `projet.env` : `HF_ORG`, `GROUPE`, et `NAMESPACE` (le compte HF dont les crédits paient les GPU)
+4. Lancer les scripts depuis VS Code : `Ctrl+Shift+P` > **Tasks: Run Task** > tâche `HF Job` (GPU Hugging Face) ou `Local`
 5. Dupliquer le "Modèle de projet" dans Notion et y coller le lien de ce repo
+
+## Scripts
+Les calculs lourds tournent sur les GPU Hugging Face (**Jobs**, facturés à la seconde sur les crédits). Rien à installer pour le GPU.
+
+| Script | Où | Rôle |
+|---|---|---|
+| `scripts/00_dataset.py` | local | Contrôle et publication du dataset sur le Hub |
+| `scripts/01_baseline.py` | GPU HF (Job) | Baseline du modèle de base (avant fine-tuning) |
+| `scripts/02_training_lora.py` | GPU HF (Job) | Fine-tuning + publication du modèle |
+| `scripts/03_evaluation.py` | GPU HF (Job) | Évaluation, figures, analyse d'erreurs |
+
+En ligne de commande : `.\job.ps1 -Script scripts\02_xxx.py -Flavor t4-small` ou `.\local.ps1 -Script scripts\00_xxx.py`.
+Suivi : tâche `HF Job : lister mes jobs` / `logs` / `annuler`, ou https://huggingface.co/settings/jobs.
+Figures et tableaux produits par l'évaluation : tâche `Récupérer les figures d'évaluation` (→ `docs/figures/`).
 
 ## Organisation
 ```
-notebooks/    00_dataset · 01_baseline · 02_training_lora · 03_evaluation
+scripts/      00_dataset · 01_baseline · 02_training_lora · 03_evaluation
 data/         termes_techniques.txt, textes/, audio/ (metadata.csv, audios non commités)
 app/          Space Gradio (app.py, requirements.txt, README du Space)
 docs/         cahier des charges, analyse, REX, mémoire, figures/
@@ -54,15 +69,15 @@ docs/         cahier des charges, analyse, REX, mémoire, figures/
 
 ## Règles Git du groupe
 - 1 issue par tâche, 1 branche par tâche (`feat/...`), PR relue par un autre membre avant merge
-- 1 notebook = 1 personne à la fois (un `.ipynb` modifié à deux = conflit JSON)
-- Les sorties des notebooks sont nettoyées au commit (nbstripout, installé par `setup.ps1`)
-- Poids des modèles et gros fichiers de données : sur le Hub, jamais sur Git
-- Le runtime Colab ne voit pas les fichiers du PC : passer par le Hub ou par GitHub
+- 1 script = 1 responsable à la fois ; pair programming possible avec Live Share
+- Poids des modèles, datasets et audios : sur le Hub, jamais sur Git
+- Un job GPU ne voit pas les fichiers du PC : les données passent par le Hub (ou par GitHub pour les petites images de test)
+- Un job oublié coûte des crédits : vérifier `hf jobs ls` en fin de séance, annuler avec `hf jobs cancel <id>`
 
 ## Livrables
 1. Cahier des charges validé par le directeur de labo (`docs/cahier_des_charges.md`)
 2. Analyse du sujet (`docs/analyse.md`)
-3. Réalisation : dataset, notebooks reproductibles, modèle publié sur le Hub avec sa model card
+3. Réalisation : dataset, scripts reproductibles, modèle publié sur le Hub avec sa model card
 4. REX (`docs/rex.md`)
 5. Mémoire technique, 5 à 10 pages (`docs/memoire_technique.md`)
 

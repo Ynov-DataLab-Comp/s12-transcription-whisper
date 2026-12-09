@@ -1,8 +1,6 @@
 {
   "recommendations": [
     "ms-python.python",
-    "ms-toolsai.jupyter",
-    "google.colab",
     "ms-vsliveshare.vsliveshare",
     "github.vscode-pull-request-github"
   ]

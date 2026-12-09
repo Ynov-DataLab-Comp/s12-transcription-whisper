@@ -1,0 +1,79 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "HF Job : lancer un script",
+      "type": "shell",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ${workspaceFolder}/job.ps1 -Script ${input:scriptJob} -Flavor ${input:flavor}",
+      "problemMatcher": []
+    },
+    {
+      "label": "Local : lancer un script",
+      "type": "shell",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ${workspaceFolder}/local.ps1 -Script ${input:scriptLocal}",
+      "problemMatcher": []
+    },
+    {
+      "label": "HF Job : lister mes jobs",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/Scripts/hf.exe jobs ls -a",
+      "problemMatcher": []
+    },
+    {
+      "label": "HF Job : logs",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/Scripts/hf.exe jobs logs ${input:jobId}",
+      "problemMatcher": []
+    },
+    {
+      "label": "HF Job : annuler",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/Scripts/hf.exe jobs cancel ${input:jobId}",
+      "problemMatcher": []
+    },
+    {
+      "label": "Récupérer les figures d'évaluation",
+      "type": "shell",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ${workspaceFolder}/figures.ps1",
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "scriptJob",
+      "type": "pickString",
+      "description": "Script à lancer sur GPU Hugging Face",
+      "options": [
+        "scripts/01_baseline.py",
+        "scripts/02_training_lora.py",
+        "scripts/03_evaluation.py"
+      ]
+    },
+    {
+      "id": "scriptLocal",
+      "type": "pickString",
+      "description": "Script à lancer en local",
+      "options": [
+        "scripts/00_dataset.py"
+      ]
+    },
+    {
+      "id": "flavor",
+      "type": "pickString",
+      "description": "GPU (t4-small = le moins cher)",
+      "default": "a10g-small",
+      "options": [
+        "t4-small",
+        "l4x1",
+        "a10g-small",
+        "a10g-large",
+        "a100-large"
+      ]
+    },
+    {
+      "id": "jobId",
+      "type": "promptString",
+      "description": "ID du job (voir 'HF Job : lister mes jobs')"
+    }
+  ]
+}

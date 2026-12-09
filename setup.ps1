@@ -14,17 +14,20 @@ if (-not (Test-Path ".venv")) { & $py -m venv .venv }
 Write-Host "Environnement Python OK (.venv)" -ForegroundColor Green
 
 if (-not (Test-Path ".git")) { git init -b main | Out-Null }
-& .\.venv\Scripts\nbstripout.exe --install
-Write-Host "nbstripout actif : les sorties des notebooks ne seront pas commitées" -ForegroundColor Green
 
 if (Get-Command code -ErrorAction SilentlyContinue) {
-    foreach ($e in @("ms-python.python", "ms-toolsai.jupyter", "google.colab", "ms-vsliveshare.vsliveshare", "github.vscode-pull-request-github")) {
+    foreach ($e in @("ms-python.python", "ms-vsliveshare.vsliveshare", "github.vscode-pull-request-github")) {
         code --install-extension $e --force | Out-Null
     }
     Write-Host "Extensions VS Code installées" -ForegroundColor Green
 } else { Write-Host "Commande 'code' introuvable : installe les extensions recommandées depuis VS Code" -ForegroundColor Yellow }
 
+& .\.venv\Scripts\hf.exe auth whoami *> $null
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Connexion Hugging Face (colle un token en écriture : https://huggingface.co/settings/tokens)" -ForegroundColor Yellow
+    & .\.venv\Scripts\hf.exe auth login
+}
+& .\.venv\Scripts\hf.exe auth whoami
+
 Write-Host ""
-Write-Host "Ensuite :" -ForegroundColor Cyan
-Write-Host "  1. Connexion Hugging Face : .\.venv\Scripts\hf.exe auth login  (token en écriture)"
-Write-Host "  2. code .  puis ouvrir un notebook > Select Kernel > Colab > New Colab Server > GPU T4"
+Write-Host "Ensuite : remplis projet.env, puis Ctrl+Shift+P > Tasks: Run Task dans VS Code" -ForegroundColor Cyan
