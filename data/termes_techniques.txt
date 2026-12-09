@@ -1,0 +1,30 @@
+Spark
+PySpark
+Kafka
+dbt
+Airflow
+Databricks
+Snowflake
+BigQuery
+Delta Lake
+Parquet
+Hadoop
+HDFS
+pandas
+scikit-learn
+PostgreSQL
+MongoDB
+Docker
+Kubernetes
+Terraform
+ETL
+ELT
+data lake
+lakehouse
+Hugging Face
+PyTorch
+Jupyter
+Power BI
+Looker Studio
+Git
+API REST
