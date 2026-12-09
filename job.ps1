@@ -14,6 +14,19 @@ $a = @("jobs", "uv", "run", "--flavor", $Flavor, "--timeout", $Timeout, "--secre
 if ($cfg.NAMESPACE) { $a += @("--namespace", $cfg.NAMESPACE) }
 if ($cfg.RESOURCE_GROUP_ID) { $a += @("--resource-group-id", $cfg.RESOURCE_GROUP_ID, "-e", "RESOURCE_GROUP_ID=$($cfg.RESOURCE_GROUP_ID)") }
 elseif ($cfg.NAMESPACE) { Write-Host "RESOURCE_GROUP_ID vide dans projet.env : le job risque d'être refusé (403)." -ForegroundColor Yellow }
-$a += ($Script -replace "\\", "/")
+# Le job lit le script depuis GitHub (URL brute) : pas d'envoi dans le bucket jobs-artifacts de l'orga,
+# souvent interdit aux élèves. Il faut donc avoir poussé (git push) la version à lancer.
+$chemin = $Script -replace "\\", "/"
+$origin = git remote get-url origin 2>$null
+$branche = git rev-parse --abbrev-ref HEAD 2>$null
+if ($origin -match "github\.com[:/](.+?)(\.git)?$") {
+    $repo = $matches[1]
+    $nonPousse = "$(git status --porcelain -- $chemin)$(git log "origin/$branche..HEAD" --oneline -- $chemin 2>$null)"
+    if ($nonPousse) { Write-Host "Attention : $chemin a des modifications non poussées, le job lance la version GitHub (fais un git push avant)." -ForegroundColor Yellow }
+    $chemin = "https://raw.githubusercontent.com/$repo/$branche/$chemin"
+} else {
+    Write-Host "Pas de remote GitHub : envoi du script dans le bucket de l'orga (peut être refusé)." -ForegroundColor Yellow
+}
+$a += $chemin
 Write-Host "hf $($a -join ' ')" -ForegroundColor Cyan
 & $hf @a
