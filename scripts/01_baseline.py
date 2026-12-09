@@ -28,10 +28,10 @@ pd.set_option("display.width", 200); pd.set_option("display.max_columns", 30); p
 # WER et reconnaissance des 30 termes avec `openai/whisper-small` **sans** fine-tuning.
 
 # Config du groupe : lue dans projet.env (passée par job.ps1 / local.ps1)
-HF_ORG = os.environ.get("HF_ORG", "datalab-comp-ynov")   # défini dans projet.env
+HF_ORG = os.environ.get("HF_ORG", "ynov")   # défini dans projet.env
 GROUPE = os.environ.get("GROUPE", "groupeA")       # défini dans projet.env
-MODEL_ID = f"{HF_ORG}/s12-transcription-whisper-{GROUPE}"
-DATASET_ID = f"{HF_ORG}/s12-transcription-whisper-dataset-{GROUPE}"
+MODEL_ID = f"{HF_ORG}/datalab-s12-transcription-whisper-{GROUPE}"
+DATASET_ID = f"{HF_ORG}/datalab-s12-transcription-whisper-dataset-{GROUPE}"
 CHECKPOINT = "openai/whisper-small"
 GITHUB_REPO = f"Ynov-DataLab-Comp/s12-transcription-whisper-{GROUPE}"   # pour lire data/termes_techniques.txt
 

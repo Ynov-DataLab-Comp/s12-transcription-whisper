@@ -2,7 +2,7 @@ import gradio as gr
 import torch
 from transformers import pipeline
 
-MODEL_ID = "datalab-comp-ynov/s12-transcription-whisper-groupeA"  # à adapter
+MODEL_ID = "ynov/datalab-s12-transcription-whisper-groupeA"  # à adapter
 asr = pipeline("automatic-speech-recognition", model=MODEL_ID, chunk_length_s=30)
 
 def transcrire(audio):

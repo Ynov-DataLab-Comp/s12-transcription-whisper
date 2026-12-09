@@ -19,12 +19,20 @@ pd.set_option("display.width", 200); pd.set_option("display.max_columns", 30); p
 # 00 · Contrôle et publication du corpus audio
 
 # Config du groupe : lue dans projet.env (passée par job.ps1 / local.ps1)
-HF_ORG = os.environ.get("HF_ORG", "datalab-comp-ynov")   # défini dans projet.env
+HF_ORG = os.environ.get("HF_ORG", "ynov")   # défini dans projet.env
 GROUPE = os.environ.get("GROUPE", "groupeA")       # défini dans projet.env
-MODEL_ID = f"{HF_ORG}/s12-transcription-whisper-{GROUPE}"
-DATASET_ID = f"{HF_ORG}/s12-transcription-whisper-dataset-{GROUPE}"
+MODEL_ID = f"{HF_ORG}/datalab-s12-transcription-whisper-{GROUPE}"
+DATASET_ID = f"{HF_ORG}/datalab-s12-transcription-whisper-dataset-{GROUPE}"
 CHECKPOINT = "openai/whisper-small"
 GITHUB_REPO = f"Ynov-DataLab-Comp/s12-transcription-whisper-{GROUPE}"   # pour lire data/termes_techniques.txt
+
+# Création des repos dans le resource group Ynov du labo (sinon le Hub refuse l'écriture)
+from huggingface_hub import create_repo
+RESOURCE_GROUP_ID = os.environ.get("RESOURCE_GROUP_ID") or None
+def creer_repo(repo_id, repo_type="model"):
+    create_repo(repo_id, repo_type=repo_type, exist_ok=True, resource_group_id=RESOURCE_GROUP_ID)
+creer_repo(DATASET_ID, "dataset")
+creer_repo(MODEL_ID)
 
 CONSENTEMENTS_OK = False   # passer à True uniquement quand TOUS les accords écrits sont signés
 import pandas as pd, wave, os
